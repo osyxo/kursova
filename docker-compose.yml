@@ -1,0 +1,18 @@
+name: resource_scheduler
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: scheduler_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: scheduler_db
+      POSTGRES_USER: scheduler_user
+      POSTGRES_PASSWORD: scheduler_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

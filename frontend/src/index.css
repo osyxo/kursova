@@ -1,0 +1,255 @@
+:root {
+  --bg-color: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --border-color: #e2e8f0;
+}
+
+[data-theme="dark"] {
+  --bg-color: #0b1120;
+  --card-bg: #131c31;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --border-color: #1e293b;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========================================================
+   УЛЬТРА-МІНІМАЛІСТИЧНІ СТИЛІ КАЛЕНДАРЯ (FullCalendar)
+   Без зайвого шуму, товстих рамок та сіток
+   ======================================================== */
+
+.fc {
+  font-family: inherit;
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: transparent;
+  --fc-border-color: transparent;
+}
+
+/* Прибираємо важкі зовнішні рамки */
+.fc-theme-standard .fc-scrollgrid {
+  border: none !important;
+}
+
+/* Максимально тонкі й делікатні розділювальні лінії сітки */
+[data-theme="dark"] .fc-theme-standard td,
+[data-theme="dark"] .fc-theme-standard th {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="light"] .fc-theme-standard td,
+[data-theme="light"] .fc-theme-standard th {
+  border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Приховуємо горизонтальні пунктирні лінії півгодини для чистоти */
+.fc-timegrid-slot-minor {
+  border-top-style: dotted !important;
+  opacity: 0.4;
+}
+
+/* Заголовки днів (Пн 11, Вт 12) */
+.fc-col-header-cell {
+  padding: 10px 0 !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15) !important;
+}
+
+.fc-col-header-cell-cushion {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] .fc-col-header-cell-cushion {
+  color: #94a3b8 !important;
+}
+
+[data-theme="light"] .fc-col-header-cell-cushion {
+  color: #64748b !important;
+}
+
+/* Числа у місячному перегляді */
+.fc-daygrid-day-number {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  padding: 6px 8px !important;
+  text-decoration: none !important;
+  opacity: 0.75;
+}
+
+/* Мітки часу (09:00, 10:00...) */
+.fc-timegrid-slot-label-cushion {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.03em;
+  opacity: 0.65;
+}
+
+[data-theme="dark"] .fc-timegrid-slot-label-cushion {
+  color: #94a3b8 !important;
+}
+
+[data-theme="light"] .fc-timegrid-slot-label-cushion {
+  color: #64748b !important;
+}
+
+/* Сьогоднішній день - ледь помітне м'яке виділення стовпчика */
+.fc-day-today {
+  background-color: rgba(56, 189, 248, 0.03) !important;
+}
+
+/* Лінія поточного часу (Now Indicator) */
+.fc-timegrid-now-indicator-line {
+  border-color: #38bdf8 !important;
+  border-width: 1.5px !important;
+  z-index: 10;
+}
+
+.fc-timegrid-now-indicator-arrow {
+  border-color: #38bdf8 !important;
+  border-width: 4px !important;
+}
+
+/* ========================================================
+   Картки подій (Clean Minimalist Event Pills)
+   ======================================================== */
+.fc-event {
+  cursor: pointer !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 2px 5px !important;
+  font-size: 11px !important;
+  overflow: hidden !important;
+  transition: all 0.15s ease-in-out !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] .fc-event {
+  /* непрозорий фон: навіть якщо картки торкаються, текст не просвічує */
+  background: #12304a !important;
+  border-left: 3px solid #38bdf8 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .fc-event:hover {
+  background: #17405f !important;
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .fc-event {
+  background: #e3f1fa !important;
+  border-left: 3px solid #0284c7 !important;
+  color: #0369a1 !important;
+}
+
+[data-theme="light"] .fc-event:hover {
+  background: #d0e8f6 !important;
+  transform: translateY(-1px);
+}
+
+.fc-event-main {
+  padding: 0 !important;
+}
+
+.fc-event-title {
+  font-weight: 600 !important;
+}
+
+/* Проміжок між паралельними парами в одному слоті */
+.fc-timegrid-event-harness {
+  padding-right: 2px;
+}
+.fc-timegrid-event-harness-inset .fc-timegrid-event {
+  box-shadow: none !important;
+}
+
+/* Вміст картки пари */
+.fc-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.fc-pair__time {
+  font-size: 10px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-pair__title {
+  font-weight: 600;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+.fc-pair__meta {
+  font-size: 10px;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-pair--month {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.fc-pair--month .fc-pair__title {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Посилання "+ ще N" */
+.fc .fc-more-link,
+.fc .fc-timegrid-more-link {
+  font-size: 11px;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border-radius: 6px;
+  padding: 1px 4px;
+}
+
+/* Акуратний тонкий скролбар */
+.fc-scroller::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.fc-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+.fc-scroller::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+.fc-scroller::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}

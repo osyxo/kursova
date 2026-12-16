@@ -1,0 +1,106 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Головна</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{{ changelist_url }}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Аудит колізій
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .audit-cards { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0 20px; }
+  .audit-card { flex:1 1 150px; padding:14px 16px; border-radius:8px; border:1px solid var(--hairline-color); background:var(--darkened-bg); }
+  .audit-card .num { font-size:26px; font-weight:700; line-height:1.2; }
+  .audit-card .lbl { font-size:12px; color:var(--body-quiet-color); }
+  .audit-ok  { border-left:5px solid #16a34a; }
+  .audit-bad { border-left:5px solid #dc2626; }
+  .audit-banner { padding:12px 16px; border-radius:6px; font-weight:600; margin-bottom:16px; }
+  .audit-banner.ok  { background:#dcfce7; color:#166534; }
+  .audit-banner.bad { background:#fee2e2; color:#991b1b; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; margin:1px 2px 1px 0; color:#fff; }
+  .badge-room { background:#0284c7; } .badge-group { background:#7c3aed; } .badge-teacher { background:#db2777; }
+  table.audit { width:100%; }
+  table.audit td { vertical-align:top; }
+  table.audit .muted { color:var(--body-quiet-color); font-size:11px; }
+  .audit-tools a { margin-right:8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p class="audit-tools">
+    Обсяг перевірки: <strong>{{ scope_label }}</strong> · перевірено о {{ checked_at|date:"H:i:s d.m.Y" }}
+    &nbsp;|&nbsp;
+    <a class="button" href="{% url 'admin:scheduling_booking_audit' %}">🔄 Уся БД</a>
+    <a class="button" href="{% url 'admin:scheduling_booking_audit' %}?future=1">⏩ Лише актуальні</a>
+    <a class="button" href="{{ changelist_url }}?conflict=any">📋 Відфільтрувати в списку</a>
+  </p>
+
+  {% if summary.conflicts_count %}
+    <div class="audit-banner bad">⚠️ Знайдено {{ summary.conflicts_count }} колізій, задіяно {{ summary.involved_bookings }} бронювань. Відредагуйте або видаліть записи нижче.</div>
+  {% else %}
+    <div class="audit-banner ok">✅ Колізій не виявлено — розклад узгоджений.</div>
+  {% endif %}
+
+  <div class="audit-cards">
+    <div class="audit-card"><div class="num">{{ summary.checked }}</div><div class="lbl">Перевірено бронювань</div></div>
+    <div class="audit-card {% if summary.conflicts_count %}audit-bad{% else %}audit-ok{% endif %}"><div class="num">{{ summary.conflicts_count }}</div><div class="lbl">Усього колізій</div></div>
+    <div class="audit-card"><div class="num">{{ summary.by_type.room }}</div><div class="lbl"><span class="badge badge-room">Аудиторія</span></div></div>
+    <div class="audit-card"><div class="num">{{ summary.by_type.group }}</div><div class="lbl"><span class="badge badge-group">Група</span></div></div>
+    <div class="audit-card"><div class="num">{{ summary.by_type.teacher }}</div><div class="lbl"><span class="badge badge-teacher">Викладач</span></div></div>
+  </div>
+
+  {% if report %}
+  <div class="module">
+    <table class="audit">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Тип колізії</th>
+          <th>Перетин у часі</th>
+          <th>Бронювання A</th>
+          <th>Бронювання B</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in report %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            {% for t in r.types %}<span class="badge badge-{{ t }}">{% if t == 'room' %}Аудиторія{% elif t == 'group' %}Група{% else %}Викладач{% endif %}</span>{% endfor %}
+            {% for d in r.details %}<div class="muted">{{ d }}</div>{% endfor %}
+          </td>
+          <td>{{ r.overlap_start|date:"d.m.Y" }}<br><strong>{{ r.overlap_start|date:"H:i" }}–{{ r.overlap_end|date:"H:i" }}</strong></td>
+          <td>
+            <a href="{% url 'admin:scheduling_booking_change' r.booking_a.pk %}"><strong>#{{ r.booking_a.pk }} {{ r.booking_a.title }}</strong></a>
+            <div class="muted">🏛 {{ r.booking_a.resource.name }}</div>
+            {% if r.booking_a.group %}<div class="muted">👥 {{ r.booking_a.group }}</div>{% endif %}
+            {% if r.booking_a.teacher %}<div class="muted">👤 {{ r.booking_a.teacher }}</div>{% endif %}
+            <div class="muted">⏰ {{ r.booking_a.start_time|date:"d.m H:i" }}–{{ r.booking_a.end_time|date:"H:i" }}</div>
+          </td>
+          <td>
+            <a href="{% url 'admin:scheduling_booking_change' r.booking_b.pk %}"><strong>#{{ r.booking_b.pk }} {{ r.booking_b.title }}</strong></a>
+            <div class="muted">🏛 {{ r.booking_b.resource.name }}</div>
+            {% if r.booking_b.group %}<div class="muted">👥 {{ r.booking_b.group }}</div>{% endif %}
+            {% if r.booking_b.teacher %}<div class="muted">👤 {{ r.booking_b.teacher }}</div>{% endif %}
+            <div class="muted">⏰ {{ r.booking_b.start_time|date:"d.m H:i" }}–{{ r.booking_b.end_time|date:"H:i" }}</div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <p class="help" style="margin-top:16px;">
+    Аудит знаходить записи, що потрапили в базу в обхід валідації форми/API:
+    масовий імпорт (<code>bulk_create</code>, <code>loaddata</code>), прямі SQL-запити, зовнішні інтеграції,
+    а також дані, створені до введення правил для груп і викладачів.
+  </p>
+</div>
+{% endblock %}

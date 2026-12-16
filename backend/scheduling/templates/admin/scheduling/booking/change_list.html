@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:scheduling_booking_audit' %}" style="background:#b45309;" title="Перевірити всі записи бази даних на колізії аудиторій, груп і викладачів">
+      🔍 Перевірити колізії (вся БД)
+    </a>
+  </li>
+  {{ block.super }}
+{% endblock %}
